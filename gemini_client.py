@@ -28,6 +28,23 @@ class GeminiAPIError(Exception):
     """Raised when Gemini still fails after the retries. handler.py turns it into a friendly reply."""
 
 
+@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4))
+def _call_gemini_with_retry(message_text: str, system_instruction: str):
+    """Helper function that makes the actual API call with retry logic.
+    
+    This function is decorated with @retry, so it will automatically retry up to 3 times
+    with exponential backoff if any exception is raised.
+    """
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    config = types.GenerateContentConfig(system_instruction=system_instruction)
+    response = client.models.generate_content(
+        model=MODEL_NAME,
+        contents=message_text,
+        config=config
+    )
+    return response
+
+
 # Given: LangSmith records each call as an AI step, with its model, tokens and cost.
 # It reads the token counts from the "usage_metadata" in the dict you return.
 @traceable(run_type="llm", name="gemini_call",
@@ -49,4 +66,34 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Start timing before the first attempt
+    start_time = time.time()
+    
+    try:
+        # Call the helper function which has retry logic
+        response = _call_gemini_with_retry(message_text, system_instruction)
+    except Exception as e:
+        # After 3 failed attempts, tenacity raises RetryError
+        # Convert it to GeminiAPIError for the handler
+        raise GeminiAPIError("Gemini API unavailable after 3 attempts")
+    
+    # Extract response text, handle None or missing text
+    reply_text = response.text if response.text else ""
+    
+    # Extract real token counts from Gemini's usage metadata
+    usage = response.usage_metadata
+    usage_dict = {
+        "input_tokens": usage.prompt_token_count,
+        "output_tokens": usage.candidates_token_count,
+        "total_tokens": usage.total_token_count
+    }
+    
+    # Calculate total duration including all retries and waits
+    duration = time.time() - start_time
+    
+    # Return the result dict for LangSmith tracing
+    return {
+        "reply": reply_text,
+        "usage_metadata": usage_dict,
+        "duration": duration
+    }
