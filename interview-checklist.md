@@ -53,3 +53,12 @@ For Each Question of 3a:
 6
 7.
 8.: I implemented the get_my_expense_claims MCP tool. It obtains the employee identity from trusted request metadata, filters claims to that employee, sorts them by expense date, and returns the claim records as JSON.
+
+
+For Each Question of 3b:
+1.The user message passes through the server and handle(), which checks the guard before calling the LangGraph agent. The agent interacts with MCP tools and returns the final answer; separate components make the system modular and easier to maintain.
+3.It cannot access another employee's expense claims. The guard rejects other employees' staff IDs before any AI call, the claims tool uses trusted employee metadata, and the agent stops after four AI calls.
+3. The claime tool dont allow to different II
+.D , filttering of that id is enforced Each rule is extracted with its rule ID, title and text, excluding the heading from the text content.
+6.It cannot access another employee's expense claims. The guard rejects other employees' staff IDs before any AI call, the claims tool uses trusted employee metadata, and the agent stops after four AI calls.
+8.:It cannot access another employee's expense claims. The guard rejects other employees' staff IDs before any AI call, the claims tool uses trusted employee metadata, and the agent stops after four AI calls.
