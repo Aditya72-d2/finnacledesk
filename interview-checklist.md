@@ -62,3 +62,13 @@ For Each Question of 3b:
 .D , filttering of that id is enforced Each rule is extracted with its rule ID, title and text, excluding the heading from the text content.
 6.It cannot access another employee's expense claims. The guard rejects other employees' staff IDs before any AI call, the claims tool uses trusted employee metadata, and the agent stops after four AI calls.
 8.:It cannot access another employee's expense claims. The guard rejects other employees' staff IDs before any AI call, the claims tool uses trusted employee metadata, and the agent stops after four AI calls.
+
+For Each Question of 4:
+3. What is the agent not allowed to do, and how is that enforced?
+The AI can extract receipt details but cannot make financial approval decisions. Python's decide_claim() enforces FIN-001, FIN-003 and FIN-008, while managers handle claims requiring manual review.
+6. Which data structure or algorithm does your system rely on, and why?
+We use a Python set of tuples for duplicate detection using normalized vendor names and expense dates, giving O(1) average lookup time. We also use dictionaries and date arithmetic for rule evaluation.
+7. What does one answer cost, and how slow is it?
+Gemini API calls contribute to token cost and latency, while decide_claim() runs locally without additional AI API cost. Exact cost and response time are measured using token usage and LangSmith traces.
+8. What did you build, and how did you work?
+In Module 4, I implemented decide_claim() in claim_rules.py to evaluate meal limits, expense dates and duplicates using deterministic Python logic. I used Kiro for planning, implementation assistance and debugging, and verified the result through automated and end-to-end tests.
