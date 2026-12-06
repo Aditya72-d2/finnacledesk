@@ -35,11 +35,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
+1.My architecture separates the frontend, server, handle() function, agent, tools and Gemini client to maintain modularity, easier debugging and maintainability.
+2.I use policy-based retrieval, validate cited rule IDs against retrieved rules, and evaluate responses using test cases; however, this does not guarantee every statement is correct.
+4.I use the regex r"\b[A-Z]+-\d{3}\b" and dict.fromkeys() to extract unique IDs while preserving their order.
+5.Each rule is extracted with its rule ID, title and text, excluding the heading from the text content.
+6.Each rule is extracted with its rule ID, title and text, excluding the heading from the text content.
 7.
-8.
+8. We implement the Gemini Api Key  and tracing . and also build RAG Based rule protocols using chroma 
