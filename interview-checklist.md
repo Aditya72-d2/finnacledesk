@@ -42,3 +42,14 @@ For each question, write two or three sentences in your own words, with one real
 6.Each rule is extracted with its rule ID, title and text, excluding the heading from the text content.
 7.
 8. We implement the Gemini Api Key  and tracing . and also build RAG Based rule protocols using chroma 
+
+
+For Each Question of 3a:
+1.My architecture separates the frontend, server, handle() function, agent, tools and Gemini client to maintain modularity, easier debugging and maintainability.In 3a we implement  MCP protocol for communication the too request and result ,MCP server.
+. claim the tools for request.I use policy-based retrieval, validate cited rule IDs against retrieved rules, and evaluate responses using test cases; however, this does not guarantee every statement is correct.
+4.
+3. The claime tool dont allow to different II
+.D , filttering of that id is enforced Each rule is extracted with its rule ID, title and text, excluding the heading from the text content.
+6
+7.
+8.: I implemented the get_my_expense_claims MCP tool. It obtains the employee identity from trusted request metadata, filters claims to that employee, sorts them by expense date, and returns the claim records as JSON.
