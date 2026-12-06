@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -52,3 +54,44 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get my expense claims.
+
+    Returns a list of the asker's expense claims, newest first by expense date.
+    Takes no input. Each claim has these fields:
+    - claim_id (string, e.g., "EXP-0031")
+    - employee_id (string)
+    - expense_date (string, YYYY-MM-DD format)
+    - vendor (string)
+    - category (string, e.g., "meal", "local_conveyance")
+    - amount (integer, in rupees)
+    - status (string, e.g., "approved", "pending")
+    - decided_by (string, rule ID or empty)
+    - submitted_on (string, YYYY-MM-DD format)
+    """
+    # Read who is asking from the request metadata (set by the desk, not the model)
+    asker = getattr(ctx.request_context.meta, "asker_id", None)
+    if not asker:
+        raise ValueError("Missing asker: this tool needs to know who is asking")
+    
+    logger.info("get_my_expense_claims called by %s", asker)
+    
+    # Load expense claims from CSV
+    claims_file = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    with open(claims_file, "r", encoding="utf-8") as f:
+        all_claims = list(csv.DictReader(f))
+    
+    # Filter to only the asker's claims
+    my_claims = [claim for claim in all_claims if claim["employee_id"] == asker]
+    
+    # Sort by expense_date descending (newest first)
+    my_claims.sort(key=lambda c: c["expense_date"], reverse=True)
+    
+    # Convert amounts from strings to integers
+    for claim in my_claims:
+        claim["amount"] = int(claim["amount"])
+    
+    return json.dumps(my_claims, ensure_ascii=False)
