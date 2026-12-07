@@ -72,3 +72,18 @@ We use a Python set of tuples for duplicate detection using normalized vendor na
 Gemini API calls contribute to token cost and latency, while decide_claim() runs locally without additional AI API cost. Exact cost and response time are measured using token usage and LangSmith traces.
 8. What did you build, and how did you work?
 In Module 4, I implemented decide_claim() in claim_rules.py to evaluate meal limits, expense dates and duplicates using deterministic Python logic. I used Kiro for planning, implementation assistance and debugging, and verified the result through automated and end-to-end tests.
+
+
+For Each Question of 5:
+3.The agent cannot bypass authorization, access employee IDs, exceed four tool calls, or make final decisions independently. These restrictions are enforced through tool validation, application rules, deterministic decision logic, and signed, expiring manager approval links.
+6.The system uses SQLite relational tables and indexed lookups for claim storage, HMAC-SHA256 for secure approval links, and deterministic rule-based logic for claim decisions. These provide reliable storage, tamper detection, and predictable decisions.
+8.I built FinnacleDesk incrementally across six modules, from Gemini integration and handbook-based answers to claims processing, rule-based decisions, manager approvals, and CI evaluations. I used Git tags to track milestones, followed the G.U.I.D.E. workflow with Kiro, reviewed its recommendations, and verified changes through automated tests rather than blindly accepting AI-generated code
+
+For Each Question of 6:
+Q1. Architecture: Module 6 adds replayable evaluation scenarios to test agent behaviour without changing the main application architecture.
+
+Q2. Accuracy: I verify answers against expected results using evals. All 14 evaluations passed, with 0% hallucination across 5 answer cases.
+
+Q7. Cost and speed: The evaluation cost was approximately $0.0090 total, with a median latency of 3.73 seconds across 12 Gemini cases.
+
+Q8. What did you build and how? I added normal and hidden-instruction evaluation cases, ran automated tests, and documented results. All 14 evaluations and 62 overall tests passed.
